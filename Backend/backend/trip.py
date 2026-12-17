@@ -67,6 +67,59 @@ def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None)
     return result
 
 
+def _clock(value):
+    """'14:20' or an ISO timestamp -> 'HH:MM'."""
+    return datetime.fromisoformat(value).strftime("%H:%M") if "T" in value else value[:5]
+
+
+def load_between(src, dst):
+    path = SAMPLES / f"between_{src}_{dst}.json"
+    return json.loads(path.read_text(encoding="utf-8"))["data"]["trains"]
+
+
+def connection_options(train_a, station, dest, size="medium", luggage=False, age=None):
+    """Every saved onward train from `station` to `dest`, each with a signal.
+
+    Assumes the saved trains run on the day Train A reaches `station`,
+    and that Train B itself is on time.
+    """
+    data = load(train_a)
+    stop = next((s for s in data["route"] if s["stationCode"] == station), None)
+    if stop is None or not stop.get("scheduledArrival"):
+        raise ValueError(f"{station} has no arrival time on train {train_a}")
+    arr = hhmm(stop["scheduledArrival"])
+    delay = data.get("delayMinutes") or 0
+    data_age = minutes_since(data["lastUpdatedAt"]) if age is None else age
+
+    options = []
+    for t in load_between(station, dest):
+        dep = _clock(t["from"]["departure"])
+        if dep < arr:  # already left before Train A was due
+            continue
+        r = assess(arr, dep, delay, data_age, size, luggage)
+        options.append({
+            "number": t["train"]["number"],
+            "name": t["train"]["name"],
+            "dep": dep,
+            "arrives": _clock(t["to"]["arrival"]),
+            "signal": r["signal"],
+            "confidence": r["confidence"],
+            "slack_min": r["slack_min"],
+        })
+    options.sort(key=lambda o: o["dep"])
+    best = next((o["number"] for o in options if o["signal"] == "green"), None)
+    return {
+        "station": station,
+        "station_name": stop["stationName"],
+        "dest": dest,
+        "arr": arr,
+        "delay": delay,
+        "data_age_min": round(data_age),
+        "options": options,
+        "best": best,
+    }
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "stops":

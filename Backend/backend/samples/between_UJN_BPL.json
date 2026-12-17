@@ -1,0 +1,364 @@
+{
+  "success": true,
+  "data": {
+    "from": {
+      "code": "UJN",
+      "name": "Ujjain Jn"
+    },
+    "to": {
+      "code": "BPL",
+      "name": "Bhopal Jn"
+    },
+    "trains": [
+      {
+        "train": {
+          "number": "19303",
+          "name": "Bhopal Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "00:55",
+          "day": 2,
+          "sequence": 13
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "05:10",
+          "day": 2,
+          "sequence": 37
+        },
+        "distance": 183.5,
+        "duration": 255,
+        "totalHaltsBetween": 10
+      },
+      {
+        "train": {
+          "number": "12719",
+          "name": "Hyderabad SF Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "wed",
+            "fri"
+          ],
+          "runningDaysBitmap": 20
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "02:20",
+          "day": 2,
+          "sequence": 89
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "06:10",
+          "day": 2,
+          "sequence": 113
+        },
+        "distance": 183.6,
+        "duration": 230,
+        "totalHaltsBetween": 0
+      },
+      {
+        "train": {
+          "number": "11463",
+          "name": "Jabalpur Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sun"
+          ],
+          "runningDaysBitmap": 94
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "02:40",
+          "day": 2,
+          "sequence": 133
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "06:55",
+          "day": 2,
+          "sequence": 157
+        },
+        "distance": 183.6,
+        "duration": 255,
+        "totalHaltsBetween": 9
+      },
+      {
+        "train": {
+          "number": "12976",
+          "name": "Mysuru SF Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "wed"
+          ],
+          "runningDaysBitmap": 5
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "04:15",
+          "day": 2,
+          "sequence": 63
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "07:15",
+          "day": 2,
+          "sequence": 87
+        },
+        "distance": 183.6,
+        "duration": 180,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "20911",
+          "name": "Indore - Nagpur Vande Bharat Express",
+          "type": "Vande Bharat Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "runningDaysBitmap": 63
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "06:55",
+          "day": 1,
+          "sequence": 10
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "09:10",
+          "day": 1,
+          "sequence": 34
+        },
+        "distance": 183.5,
+        "duration": 135,
+        "totalHaltsBetween": 0
+      },
+      {
+        "train": {
+          "number": "19711",
+          "name": "Bhopal Jn. KWP BPL EXPRESS",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "07:30",
+          "day": 2,
+          "sequence": 92
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "11:20",
+          "day": 2,
+          "sequence": 116
+        },
+        "distance": 183.6,
+        "duration": 230,
+        "totalHaltsBetween": 9
+      },
+      {
+        "train": {
+          "number": "19339",
+          "name": "Bhopal Intercity Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "11:05",
+          "day": 1,
+          "sequence": 31
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "16:10",
+          "day": 1,
+          "sequence": 55
+        },
+        "distance": 183.6,
+        "duration": 305,
+        "totalHaltsBetween": 21
+      },
+      {
+        "train": {
+          "number": "20844",
+          "name": "Bilaspur SF Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "thu",
+            "sat"
+          ],
+          "runningDaysBitmap": 40
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "16:30",
+          "day": 1,
+          "sequence": 103
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "19:45",
+          "day": 1,
+          "sequence": 127
+        },
+        "distance": 183.5,
+        "duration": 195,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "59319",
+          "name": "Ujjain - Bhopal Passenger",
+          "type": "Passenger",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "17:10",
+          "day": 1,
+          "sequence": 1
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "22:15",
+          "day": 1,
+          "sequence": 25
+        },
+        "distance": 183.6,
+        "duration": 305,
+        "totalHaltsBetween": 22
+      },
+      {
+        "train": {
+          "number": "18233",
+          "name": "Narmada Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "UJN",
+          "name": "Ujjain Jn",
+          "city": "Ujjain",
+          "departure": "17:55",
+          "day": 1,
+          "sequence": 13
+        },
+        "to": {
+          "code": "BPL",
+          "name": "Bhopal Jn",
+          "city": "Bhopal",
+          "arrival": "22:05",
+          "day": 1,
+          "sequence": 37
+        },
+        "distance": 183.5,
+        "duration": 250,
+        "totalHaltsBetween": 9
+      }
+    ],
+    "count": 10
+  },
+  "meta": {
+    "timestamp": "2026-12-17T18:09:35+05:30",
+    "traceId": "e3645a71-f9a8-4a48-aed0-3cdb338f6b02",
+    "source": "database",
+    "executionTime": 43
+  }
+}

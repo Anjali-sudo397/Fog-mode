@@ -18,7 +18,15 @@
   .check label { margin: 0; font-weight: 400; }
   button { border: 0; border-radius: 10px; background: #1b4965; color: #fff; font-size: 16px; cursor: pointer; }
   #go { margin-top: 20px; width: 100%; padding: 12px; }
-  #load { padding: 0 14px; white-space: nowrap; font-size: 14px; }
+  #load, #find { padding: 0 14px; white-space: nowrap; font-size: 14px; }
+  #options p { font-size: 13px; color: #556; margin: 10px 0 0; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 8px; border: 1px solid #dde; border-radius: 10px; cursor: pointer; }
+  .opt:hover { background: #f5f7fa; }
+  .opt .t { flex: 1; font-size: 14px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .dot.green { background: #2e9d5b; }
+  .dot.amber { background: #c98a00; }
+  .dot.red { background: #d64545; }
   #result { margin-top: 20px; padding: 16px; border-radius: 12px; color: #fff; background: #1b4965; display: none; }
   #result.green { background: #2e9d5b; }
   #result.amber { background: #c98a00; }
@@ -41,6 +49,13 @@
 
   <label for="station">Where you change trains</label>
   <select id="station"></select>
+
+  <label for="dest">Going to (station code)</label>
+  <div class="row">
+    <input id="dest" type="text" value="BPL">
+    <button id="find">Find trains</button>
+  </div>
+  <div id="options"></div>
 
   <label for="dep">Train B leaves (scheduled)</label>
   <input id="dep" type="time" value="14:30">
@@ -96,10 +111,22 @@ function guessSize() {
   $("size").value = /\b(jn|junction)\b/i.test(opt.dataset.name || "") ? "junction" : "medium";
 }
 
+function baseParams() {
+  const params = new URLSearchParams({
+    train: $("train").value.trim(),
+    station: $("station").value,
+    size: $("size").value,
+    luggage: $("luggage").checked ? 1 : 0,
+  });
+  if ($("replay").checked) params.set("age", 3);
+  return params;
+}
+
 async function loadStations() {
   const train = $("train").value.trim();
   const sel = $("station");
   sel.replaceChildren();
+  $("options").replaceChildren();
   try {
     const res = await fetch(API + "/stops?train=" + encodeURIComponent(train));
     const stops = await res.json();
@@ -121,20 +148,60 @@ async function loadStations() {
   }
 }
 
+async function findTrains() {
+  const box = $("options");
+  if (!$("station").value) {
+    box.replaceChildren(textNode("p", "Load a train and pick a station first."));
+    return;
+  }
+  const params = baseParams();
+  params.set("to", $("dest").value.trim().toUpperCase());
+  box.replaceChildren(textNode("p", "Looking..."));
+  try {
+    const res = await fetch(API + "/options?" + params);
+    const r = await res.json();
+    if (!res.ok) {
+      box.replaceChildren(textNode("p", r.error || "Something went wrong"));
+      return;
+    }
+    if (!r.options.length) {
+      box.replaceChildren(textNode("p", "No trains from " + r.station_name + " to " + r.dest +
+        " after " + r.arr + " in the saved data."));
+      return;
+    }
+    const rows = r.options.map((o) => {
+      const row = document.createElement("div");
+      row.className = "opt";
+      const dot = document.createElement("span");
+      dot.className = "dot " + o.signal;
+      const label = textNode("span",
+        o.dep + " · " + o.number + " " + o.name + " · " + o.signal.toUpperCase() + " " +
+        o.confidence + "%" + (r.best === o.number ? " ★ best" : ""), "t");
+      row.append(dot, label);
+      row.addEventListener("click", () => {
+        $("dep").value = o.dep;
+        check();
+      });
+      return row;
+    });
+    box.replaceChildren(
+      textNode("p", "Trains from " + r.station_name + " to " + r.dest + " (Train A arrives " +
+        r.arr + ", " + r.delay + " min late). Tap one to check it:"),
+      ...rows
+    );
+  } catch (e) {
+    box.replaceChildren(textNode("p", "Cannot reach the server. Is local_server.py running?"));
+  }
+}
+
 async function check() {
   if (!$("station").value) {
     showBox("", [textNode("p", "Load a train and pick a station first.")]);
     return;
   }
-  const params = new URLSearchParams({
-    train: $("train").value.trim(),
-    station: $("station").value,
-    dep: $("dep").value,
-    size: $("size").value,
-    luggage: $("luggage").checked ? 1 : 0,
-  });
+  const params = baseParams();
+  params.set("dep", $("dep").value);
   const replay = $("replay").checked;
-  if (replay) params.set("age", 3);
   showBox("", [textNode("p", "Checking...")]);
   try {
     const res = await fetch(API + "/trip?" + params);
@@ -157,6 +224,7 @@ async function check() {
 }
 
 $("load").addEventListener("click", loadStations);
+$("find").addEventListener("click", findTrains);
 $("station").addEventListener("change", guessSize);
 $("go").addEventListener("click", check);
 loadStations();

@@ -1,7 +1,7 @@
 import json
 
 from risk import assess
-from trip import assess_trip, get_stops
+from trip import assess_trip, connection_options, get_stops
 
 
 def _reply(status, body):
@@ -40,8 +40,16 @@ def lambda_handler(event, context):
                 luggage=_flag(q.get("luggage", "0")),
                 age=age,
             ))
+        if path == "/options":
+            age = float(q["age"]) if "age" in q else None
+            return _reply(200, connection_options(
+                q["train"], q["station"], q["to"].upper(),
+                size=q.get("size", "medium"),
+                luggage=_flag(q.get("luggage", "0")),
+                age=age,
+            ))
         return _reply(404, {"error": "Unknown path " + path})
     except FileNotFoundError:
-        return _reply(404, {"error": "No saved data for that train yet"})
+        return _reply(404, {"error": "No saved data for that request yet"})
     except (KeyError, ValueError) as e:
         return _reply(400, {"error": f"Bad input ({e})"})
