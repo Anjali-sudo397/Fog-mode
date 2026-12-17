@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog Mode</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #eef1f5; margin: 0; display: flex; justify-content: center; padding: 24px; }
+  main { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  h1 { margin: 0 0 4px; }
+  .sub { margin: 0 0 20px; color: #556; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 14px; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #ccd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .check input { width: auto; }
+  .check label { margin: 0; }
+  button { margin-top: 20px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #1b4965; color: #fff; font-size: 16px; cursor: pointer; }
+  #result { margin-top: 20px; padding: 16px; border-radius: 12px; color: #fff; background: #1b4965; display: none; }
+  #result.green { background: #2e9d5b; }
+  #result.amber { background: #c98a00; }
+  #result.red { background: #d64545; }
+  #result h2 { margin: 0; font-size: 28px; }
+  #result p { margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fog Mode</h1>
+  <p class="sub">Will you make your connection?</p>
+
+  <label for="arr">Train A arrives at transfer station (scheduled)</label>
+  <input id="arr" type="time" value="13:45">
+
+  <label for="dep">Train B leaves (scheduled)</label>
+  <input id="dep" type="time" value="14:15">
+
+  <label for="delay">Train A delay (minutes)</label>
+  <input id="delay" type="number" min="0" value="12">
+
+  <label for="age">Live data age (minutes)</label>
+  <input id="age" type="number" min="0" value="5">
+
+  <label for="size">Station size</label>
+  <select id="size">
+    <option value="small">Small</option>
+    <option value="medium" selected>Medium</option>
+    <option value="junction">Big junction</option>
+  </select>
+
+  <div class="check">
+    <input id="luggage" type="checkbox">
+    <label for="luggage">Luggage or elders</label>
+  </div>
+
+  <button id="go">Check my connection</button>
+  <div id="result"></div>
+</main>
+
+<script>
+const API = "http://localhost:8000/assess";
+const $ = (id) => document.getElementById(id);
+
+function message(r) {
+  const s = Math.abs(r.slack_min);
+  if (r.signal === "green") return "You should make it, with about " + s + " min to spare.";
+  if (r.signal === "amber") return "Risky: only " + s + " min of slack. Be ready to move fast.";
+  return "You will likely miss it, about " + s + " min short. Look for the next train.";
+}
+
+$("go").addEventListener("click", async () => {
+  const params = new URLSearchParams({
+    arr: $("arr").value,
+    dep: $("dep").value,
+    delay: $("delay").value || 0,
+    age: $("age").value || 0,
+    size: $("size").value,
+    luggage: $("luggage").checked ? 1 : 0,
+  });
+  const box = $("result");
+  box.style.display = "block";
+  box.className = "";
+  box.textContent = "Checking...";
+  try {
+    const res = await fetch(API + "?" + params);
+    const r = await res.json();
+    if (!res.ok) {
+      box.textContent = r.error || "Something went wrong";
+      return;
+    }
+    box.className = r.signal;
+    box.innerHTML = "<h2>" + r.signal.toUpperCase() + " · " + r.confidence + "%</h2><p>" + message(r) + "</p>";
+  } catch (e) {
+    box.textContent = "Cannot reach the server. Is local_server.py running?";
+  }
+});
+</script>
+</body>
+</html>

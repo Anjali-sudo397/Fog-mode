@@ -1,0 +1,47 @@
+import json
+
+from risk import assess
+from trip import assess_trip, get_stops
+
+
+def _reply(status, body):
+    return {
+        "statusCode": status,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps(body),
+    }
+
+
+def _flag(value):
+    return str(value).lower() in ("1", "true", "yes")
+
+
+def lambda_handler(event, context):
+    q = event.get("queryStringParameters") or {}
+    path = event.get("rawPath", "/assess")
+    try:
+        if path == "/assess":
+            return _reply(200, assess(
+                arr_a=q["arr"],
+                dep_b=q["dep"],
+                delay_a=float(q.get("delay", 0)),
+                minutes_since_update=float(q.get("age", 0)),
+                station_size=q.get("size", "medium"),
+                luggage=_flag(q.get("luggage", "0")),
+                delay_b=float(q.get("delay_b", 0)),
+            ))
+        if path == "/stops":
+            return _reply(200, get_stops(q["train"]))
+        if path == "/trip":
+            age = float(q["age"]) if "age" in q else None
+            return _reply(200, assess_trip(
+                q["train"], q["station"], q["dep"],
+                size=q.get("size", "medium"),
+                luggage=_flag(q.get("luggage", "0")),
+                age=age,
+            ))
+        return _reply(404, {"error": "Unknown path " + path})
+    except FileNotFoundError:
+        return _reply(404, {"error": "No saved data for that train yet"})
+    except (KeyError, ValueError) as e:
+        return _reply(400, {"error": f"Bad input ({e})"})

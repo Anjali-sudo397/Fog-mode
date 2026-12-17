@@ -1,8 +1,8 @@
 """Connect saved live data to the Fog Mode risk engine.
 
-Usage (run from the Fog-mode folder):
-  python <path>/trip.py stops 12919
-  python <path>/trip.py check 12919 RAU 12:30 [small|medium|junction] [luggage]
+Command line (run from anywhere):
+  python trip.py stops 12919
+  python trip.py check 12919 UJN 14:30 [small|medium|junction] [luggage]
 """
 import json
 import sys
@@ -23,55 +23,65 @@ def hhmm(iso):
     return datetime.fromisoformat(iso).strftime("%H:%M")
 
 
-def find_stop(data, code):
-    for stop in data["route"]:
-        if stop["stationCode"] == code:
-            return stop
-    return None
-
-
 def minutes_since(iso):
     updated = datetime.fromisoformat(iso)
     now = datetime.now(updated.tzinfo)
     return max(0.0, (now - updated).total_seconds() / 60)
 
 
-def list_stops(train_no):
+def get_stops(train_no):
+    """Stops that have an arrival time, for the station dropdown."""
     data = load(train_no)
-    for s in data["route"]:
-        print(f'{s["stationCode"]:<6} {s["stationName"]:<28} '
-              f'arr {s.get("scheduledArrival")}  dep {s.get("scheduledDeparture")}')
+    return [
+        {"code": s["stationCode"], "name": s["stationName"], "arr": hhmm(s["scheduledArrival"])}
+        for s in data["route"]
+        if s.get("scheduledArrival")
+    ]
 
 
-def check(train_a, station, dep_b, size="medium", luggage=False):
+def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None):
+    """Risk for changing at `station` onto a train leaving at dep_b (HH:MM)."""
     data = load(train_a)
-    stop = find_stop(data, station)
+    stop = next((s for s in data["route"] if s["stationCode"] == station), None)
     if stop is None or not stop.get("scheduledArrival"):
-        print(f"{station} has no arrival time on train {train_a}. Run the 'stops' command to pick one.")
-        return
+        raise ValueError(f"{station} has no arrival time on train {train_a}")
     delay = data.get("delayMinutes") or 0
-    age = minutes_since(data["lastUpdatedAt"])
+    data_age = minutes_since(data["lastUpdatedAt"]) if age is None else age
     result = assess(
         arr_a=hhmm(stop["scheduledArrival"]),
         dep_b=dep_b,
         delay_a=delay,
-        minutes_since_update=age,
+        minutes_since_update=data_age,
         station_size=size,
         luggage=luggage,
     )
-    print(f"Train {train_a} reaches {station} at {hhmm(stop['scheduledArrival'])} "
-          f"(late by {delay} min, data {age:.0f} min old)")
-    print(f"Train B leaves at {dep_b}, buffer {result['buffer_min']} min")
-    print(f"=> {result['signal'].upper()}  confidence {result['confidence']}%  "
-          f"slack {result['slack_min']} min")
+    result.update({
+        "train": train_a,
+        "station": station,
+        "station_name": stop["stationName"],
+        "arr": hhmm(stop["scheduledArrival"]),
+        "dep": dep_b,
+        "delay": delay,
+        "data_age_min": round(data_age),
+    })
+    return result
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "stops":
-        list_stops(args[1])
+        for s in get_stops(args[1]):
+            print(f'{s["code"]:<6} {s["name"]:<28} arr {s["arr"]}')
     elif len(args) >= 4 and args[0] == "check":
         size = args[4] if len(args) > 4 and args[4] in ("small", "medium", "junction") else "medium"
-        check(args[1], args[2], args[3], size, "luggage" in args[4:])
+        try:
+            r = assess_trip(args[1], args[2], args[3], size, "luggage" in args[4:])
+        except (ValueError, FileNotFoundError) as e:
+            print("Problem:", e)
+            sys.exit(1)
+        print(f"Train {r['train']} reaches {r['station']} at {r['arr']} "
+              f"(late by {r['delay']} min, data {r['data_age_min']} min old)")
+        print(f"Train B leaves at {r['dep']}, buffer {r['buffer_min']} min")
+        print(f"=> {r['signal'].upper()}  confidence {r['confidence']}%  slack {r['slack_min']} min")
     else:
         print(__doc__)
