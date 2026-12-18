@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Fog Mode - tells a traveller if a train connection is safe
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 128
+
+Resources:
+  FogModeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: Backend/backend/
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.12
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: GET
+
+Outputs:
+  FogModeFunction:
+    Description: Fog Mode Lambda function
+    Value: !GetAtt FogModeFunction.Arn
