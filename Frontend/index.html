@@ -3,93 +3,194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fog Mode</title>
+<title>Fog Mode - will you make your connection?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  body { font-family: system-ui, sans-serif; background: #eef1f5; margin: 0; display: flex; justify-content: center; padding: 24px; }
-  main { background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
-  h1 { margin: 0 0 4px; }
-  .sub { margin: 0 0 20px; color: #556; }
-  label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 14px; }
-  input, select { width: 100%; padding: 10px; border: 1px solid #ccd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+  :root {
+    --fog: #e3e9ed;
+    --fog-light: #f4f7f9;
+    --ink: #13222e;
+    --steel: #576b7a;
+    --line: #d2dbe2;
+    --paper: #ffffff;
+    --housing: #16222c;
+    --lamp-off: #2a3945;
+    --green: #22a55a;
+    --amber: #f5a800;
+    --red: #e03c31;
+    --board: #ffc20e;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --times: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgba(255,255,255,.95), transparent 70%),
+      radial-gradient(700px 360px at 5% 8%, rgba(255,255,255,.7), transparent 70%),
+      linear-gradient(180deg, var(--fog) 0%, var(--fog-light) 60%);
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 22px 18px 48px; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
+  .mark i { width: 18px; height: 34px; border-radius: 9px; background: var(--housing); display: grid; align-content: space-evenly; justify-items: center; padding: 3px 0; }
+  .mark i b { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp-off); }
+  .mark i b:nth-child(1) { background: var(--red); } .mark i b:nth-child(2) { background: var(--amber); } .mark i b:nth-child(3) { background: var(--green); }
+  .badge { font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 99px; background: #fff3cf; color: #6b4e00; border: 1px solid #f0d98a; }
+  .badge[hidden] { display: none; }
+
+  /* headline */
+  .intro { padding: 34px 0 26px; max-width: 640px; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; letter-spacing: -1.6px; }
+  .lead { margin: 14px 0 0; font-size: 18px; color: var(--steel); max-width: 52ch; }
+
+  /* layout */
+  .grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .main, .side { min-width: 0; }
+  @media (min-width: 880px) {
+    .grid { grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; }
+    .side { position: sticky; top: 20px; }
+  }
+
+  /* form cards */
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+  h2.sec { margin: 0 0 14px; font-family: var(--display); font-weight: 600; font-size: 20px; letter-spacing: -.2px; }
+  label { display: block; margin: 14px 0 5px; font-weight: 500; font-size: 15px; }
+  h2.sec + label { margin-top: 0; }
+  input, select { width: 100%; padding: 12px 13px; border: 1px solid #bfcad3; border-radius: 10px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; }
+  #dest { text-transform: uppercase; letter-spacing: .5px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, .opt:focus-visible { outline: 3px solid #5aa0d0; outline-offset: 2px; }
   .row { display: flex; gap: 8px; }
-  .row input { flex: 1; }
-  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-  .check input { width: auto; }
+  .row input { flex: 1; min-width: 0; }
+  button { border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s; }
+  button:hover { background: #24394a; }
+  #load, #find { padding: 0 16px; white-space: nowrap; font-size: 15px; }
+  #go { width: 100%; padding: 16px; font-size: 18px; border-radius: 12px; background: var(--ink); }
+
+  /* train list */
+  #options p { margin: 12px 0 0; font-size: 14px; color: var(--steel); }
+  .opt { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 14px; padding: 12px 6px 12px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+  .opt:first-of-type { margin-top: 10px; }
+  .opt:hover { background: #f3f7fa; }
+  .opt .time { font-family: var(--times); font-weight: 600; font-size: 24px; letter-spacing: .3px; font-variant-numeric: tabular-nums; padding-left: 8px; white-space: nowrap; }
+  .opt .t { line-height: 1.3; font-weight: 500; }
+  .opt .t small { display: block; color: var(--steel); font-weight: 400; font-size: 13px; }
+  .opt .res { display: flex; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .dot.green { background: var(--green); } .dot.amber { background: var(--amber); } .dot.red { background: var(--red); }
+  .best { font-size: 12px; font-weight: 600; background: #dff3e7; color: #17653a; border-radius: 99px; padding: 2px 9px; margin-left: 8px; white-space: nowrap; }
+
+  details summary { cursor: pointer; font-weight: 500; color: var(--steel); }
+  .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .check input { width: 18px; height: 18px; accent-color: var(--ink); }
   .check label { margin: 0; font-weight: 400; }
-  button { border: 0; border-radius: 10px; background: #1b4965; color: #fff; font-size: 16px; cursor: pointer; }
-  #go { margin-top: 20px; width: 100%; padding: 12px; }
-  #load, #find { padding: 0 14px; white-space: nowrap; font-size: 14px; }
-  #options p { font-size: 13px; color: #556; margin: 10px 0 0; }
-  .opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 8px; border: 1px solid #dde; border-radius: 10px; cursor: pointer; }
-  .opt:hover { background: #f5f7fa; }
-  .opt .t { flex: 1; font-size: 14px; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-  .dot.green { background: #2e9d5b; }
-  .dot.amber { background: #c98a00; }
-  .dot.red { background: #d64545; }
-  #result { margin-top: 20px; padding: 16px; border-radius: 12px; color: #fff; background: #1b4965; display: none; }
-  #result.green { background: #2e9d5b; }
-  #result.amber { background: #c98a00; }
-  #result.red { background: #d64545; }
-  #result h2 { margin: 0; font-size: 28px; }
-  #result p { margin: 6px 0 0; }
-  #result .meta { font-size: 13px; opacity: .9; }
+
+  /* signal panel */
+  #result { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; grid-template-columns: 92px 1fr; gap: 22px; box-shadow: 0 12px 34px rgba(19,34,46,.10); }
+  .signal { display: flex; flex-direction: column; align-items: center; }
+  .housing { width: 84px; padding: 14px 0; border-radius: 22px; background: var(--housing); display: grid; gap: 12px; justify-items: center; box-shadow: inset 0 0 0 3px #22313d; }
+  .lamp { width: 52px; height: 52px; border-radius: 50%; background: var(--lamp-off); transition: background .35s, box-shadow .35s; }
+  .post { width: 12px; height: 56px; background: linear-gradient(90deg, #2a3945, #16222c); border-radius: 0 0 4px 4px; }
+  #result.green .lamp.g { background: var(--green); box-shadow: 0 0 0 5px rgba(34,165,90,.22), 0 0 34px 8px rgba(34,165,90,.55); }
+  #result.amber .lamp.a { background: var(--amber); box-shadow: 0 0 0 5px rgba(245,168,0,.24), 0 0 34px 8px rgba(245,168,0,.55); }
+  #result.red .lamp.r { background: var(--red); box-shadow: 0 0 0 5px rgba(224,60,49,.22), 0 0 34px 8px rgba(224,60,49,.55); }
+  #verdict h2 { text-wrap: balance; margin: 2px 0 0; font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: -.6px; }
+  #verdict .pct { margin: 6px 0 0; font-family: var(--display); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+  #verdict .pctlabel { margin: 2px 0 0; font-size: 14px; color: var(--steel); }
+  #verdict p { margin: 12px 0 0; }
+  #verdict .plan { padding: 10px 12px; border-radius: 10px; background: var(--fog-light); border: 1px solid var(--line); font-size: 15px; }
+  #verdict .meta { font-size: 13px; color: var(--steel); }
+  #result.green #verdict .pct { color: #167a43; } #result.amber #verdict .pct { color: #9a6a00; } #result.red #verdict .pct { color: #b82a20; }
+  @media (max-width: 420px) { #result { grid-template-columns: 74px 1fr; gap: 14px; padding: 16px; } .housing { width: 70px; } .lamp { width: 42px; height: 42px; } #verdict .pct { font-size: 52px; } }
+
+  footer { margin-top: 26px; color: var(--steel); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .lamp, button { transition: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Fog Mode</h1>
-  <p class="sub">Will you make your connection?</p>
-
-  <label for="train">Train A number</label>
-  <div class="row">
-    <input id="train" type="text" inputmode="numeric" value="12919">
-    <button id="load">Load stations</button>
+<div class="wrap">
+  <div class="top">
+    <div class="mark"><i aria-hidden="true"><b></b><b></b><b></b></i>Fog Mode</div>
+    <span class="badge" id="replayBadge">Replaying saved data</span>
   </div>
 
-  <label for="station">Where you change trains</label>
-  <select id="station"></select>
-
-  <label for="dest">Going to (station code)</label>
-  <div class="row">
-    <input id="dest" type="text" value="BPL">
-    <button id="find">Find trains</button>
-  </div>
-  <div id="options"></div>
-
-  <label for="dep">Train B leaves (scheduled)</label>
-  <input id="dep" type="time" value="14:30">
-
-  <label for="size">Station size</label>
-  <select id="size">
-    <option value="small">Small</option>
-    <option value="medium" selected>Medium</option>
-    <option value="junction">Big junction</option>
-  </select>
-
-  <div class="check">
-    <input id="luggage" type="checkbox">
-    <label for="luggage">Luggage or elders</label>
-  </div>
-  <div class="check">
-    <input id="replay" type="checkbox" checked>
-    <label for="replay">Replay mode (treat saved data as fresh)</label>
+  <div class="intro">
+    <h1>Will you make your connection?</h1>
+    <p class="lead">When fog delays your train, Fog Mode tells you whether the change is still safe and what to catch if it is not.</p>
   </div>
 
-  <button id="go">Check my connection</button>
-  <div id="result"></div>
-</main>
+  <div class="grid">
+    <div class="main">
+      <section class="card">
+        <h2 class="sec">Your first train</h2>
+        <label for="train">Train number</label>
+        <div class="row">
+          <input id="train" type="text" inputmode="numeric" value="12919">
+          <button id="load">Load stations</button>
+        </div>
+        <label for="station">Where you change trains</label>
+        <select id="station"></select>
+      </section>
+
+      <section class="card">
+        <h2 class="sec">Your next train</h2>
+        <label for="dest">Going to (station code)</label>
+        <div class="row">
+          <input id="dest" type="text" value="BPL">
+          <button id="find">Find trains</button>
+        </div>
+        <div id="options"></div>
+        <label for="dep">Or enter the departure time yourself</label>
+        <input id="dep" type="time" value="14:30">
+      </section>
+
+      <section class="card">
+        <details>
+          <summary>More options</summary>
+          <label for="size">Station size</label>
+          <select id="size">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="junction">Big junction</option>
+          </select>
+          <div class="check">
+            <input id="luggage" type="checkbox">
+            <label for="luggage">Luggage or elders (needs more time)</label>
+          </div>
+          <div class="check">
+            <input id="replay" type="checkbox" checked>
+            <label for="replay">Replay mode (treat saved data as fresh)</label>
+          </div>
+        </details>
+      </section>
+
+      <button id="go">Check my connection</button>
+    </div>
+
+    <aside class="side">
+      <div id="result" role="status" aria-live="polite">
+        <div class="signal" aria-hidden="true">
+          <div class="housing"><span class="lamp r"></span><span class="lamp a"></span><span class="lamp g"></span></div>
+          <div class="post"></div>
+        </div>
+        <div id="verdict"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Runs on AWS Lambda. Train data from RailRadar, an independent source. Confidence drops as live data gets old.</footer>
+</div>
 
 <script>
 const API = "http://localhost:8000";
 const $ = (id) => document.getElementById(id);
-
-function showBox(cls, nodes) {
-  const box = $("result");
-  box.style.display = "block";
-  box.className = cls;
-  box.replaceChildren(...nodes);
-}
+let lastOpts = null;
 
 function textNode(tag, text, cls) {
   const el = document.createElement(tag);
@@ -98,11 +199,30 @@ function textNode(tag, text, cls) {
   return el;
 }
 
+// cls is "green", "amber", "red" or "" (no lamp lit)
+function showBox(cls, nodes) {
+  const box = $("result");
+  box.className = cls;
+  $("verdict").replaceChildren(...nodes);
+  if (window.matchMedia("(max-width: 879px)").matches) {
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function idle() {
+  showBox("", [
+    textNode("h2", "No signal yet"),
+    textNode("p", "Pick your trains, then tap Check my connection."),
+  ]);
+}
+
+const HEADLINE = { green: "You'll make it", amber: "Cutting it close", red: "You'll likely miss it" };
+
 function message(r) {
   const s = Math.abs(r.slack_min);
-  if (r.signal === "green") return "You should make it, with about " + s + " min to spare.";
-  if (r.signal === "amber") return "Risky: only " + s + " min of slack. Be ready to move fast.";
-  return "You will likely miss it, about " + s + " min short. Look for the next train.";
+  if (r.signal === "green") return "About " + s + " min to spare after allowing time to change platforms.";
+  if (r.signal === "amber") return "Only " + s + " min of slack. Move fast and be ready for Plan B.";
+  return "About " + s + " min short, even if you hurry.";
 }
 
 function guessSize() {
@@ -122,16 +242,19 @@ function baseParams() {
   return params;
 }
 
+function syncBadge() { $("replayBadge").hidden = !$("replay").checked; }
+
 async function loadStations() {
   const train = $("train").value.trim();
   const sel = $("station");
   sel.replaceChildren();
   $("options").replaceChildren();
+  lastOpts = null;
   try {
     const res = await fetch(API + "/stops?train=" + encodeURIComponent(train));
     const stops = await res.json();
     if (!res.ok) {
-      showBox("", [textNode("p", stops.error || "Could not load that train")]);
+      showBox("", [textNode("h2", "Train not found"), textNode("p", stops.error || "Could not load that train.")]);
       return;
     }
     stops.forEach((s) => {
@@ -142,9 +265,9 @@ async function loadStations() {
       sel.appendChild(o);
     });
     guessSize();
-    $("result").style.display = "none";
+    idle();
   } catch (e) {
-    showBox("", [textNode("p", "Cannot reach the server. Is local_server.py running?")]);
+    showBox("", [textNode("h2", "Can't reach the server"), textNode("p", "Start the API with: sam local start-api --port 8000")]);
   }
 }
 
@@ -156,14 +279,15 @@ async function findTrains() {
   }
   const params = baseParams();
   params.set("to", $("dest").value.trim().toUpperCase());
-  box.replaceChildren(textNode("p", "Looking..."));
+  box.replaceChildren(textNode("p", "Looking for trains..."));
   try {
     const res = await fetch(API + "/options?" + params);
     const r = await res.json();
     if (!res.ok) {
-      box.replaceChildren(textNode("p", r.error || "Something went wrong"));
+      box.replaceChildren(textNode("p", r.error || "Something went wrong."));
       return;
     }
+    lastOpts = r;
     if (!r.options.length) {
       box.replaceChildren(textNode("p", "No trains from " + r.station_name + " to " + r.dest +
         " after " + r.arr + " in the saved data."));
@@ -172,61 +296,77 @@ async function findTrains() {
     const rows = r.options.map((o) => {
       const row = document.createElement("div");
       row.className = "opt";
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const name = document.createElement("span");
+      name.className = "t";
+      name.append(document.createTextNode(o.name));
+      if (r.best === o.number) name.append(textNode("span", "Best pick", "best"));
+      name.append(textNode("small", "Train " + o.number));
+      const res2 = document.createElement("span");
+      res2.className = "res";
       const dot = document.createElement("span");
       dot.className = "dot " + o.signal;
-      const label = textNode("span",
-        o.dep + " · " + o.number + " " + o.name + " · " + o.signal.toUpperCase() + " " +
-        o.confidence + "%" + (r.best === o.number ? " ★ best" : ""), "t");
-      row.append(dot, label);
-      row.addEventListener("click", () => {
-        $("dep").value = o.dep;
-        check();
-      });
+      res2.append(dot, document.createTextNode(o.confidence + "%"));
+      row.append(textNode("span", o.dep, "time"), name, res2);
+      const pick = () => { $("dep").value = o.dep; check(); };
+      row.addEventListener("click", pick);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") pick(); });
       return row;
     });
     box.replaceChildren(
-      textNode("p", "Trains from " + r.station_name + " to " + r.dest + " (Train A arrives " +
-        r.arr + ", " + r.delay + " min late). Tap one to check it:"),
+      textNode("p", "From " + r.station_name + " to " + r.dest + ". Train A arrives " +
+        r.arr + ", " + r.delay + " min late. Tap a train to check it."),
       ...rows
     );
   } catch (e) {
-    box.replaceChildren(textNode("p", "Cannot reach the server. Is local_server.py running?"));
+    box.replaceChildren(textNode("p", "Can't reach the server. Start it with: sam local start-api --port 8000"));
   }
 }
 
 async function check() {
   if (!$("station").value) {
-    showBox("", [textNode("p", "Load a train and pick a station first.")]);
+    showBox("", [textNode("h2", "Pick a station"), textNode("p", "Load a train and choose where you change trains.")]);
     return;
   }
   const params = baseParams();
   params.set("dep", $("dep").value);
   const replay = $("replay").checked;
-  showBox("", [textNode("p", "Checking...")]);
+  showBox("", [textNode("h2", "Checking..."), textNode("p", "Asking the Lambda function.")]);
   try {
     const res = await fetch(API + "/trip?" + params);
     const r = await res.json();
     if (!res.ok) {
-      showBox("", [textNode("p", r.error || "Something went wrong")]);
+      showBox("", [textNode("h2", "Could not check"), textNode("p", r.error || "Something went wrong.")]);
       return;
     }
     const meta = "Train " + r.train + " reaches " + r.station_name + " at " + r.arr +
       ", running " + r.delay + " min late. Data is " + r.data_age_min + " min old" +
       (replay ? " (replay)." : ".");
-    showBox(r.signal, [
-      textNode("h2", r.signal.toUpperCase() + " · " + r.confidence + "%"),
+    const nodes = [
+      textNode("h2", HEADLINE[r.signal]),
+      textNode("div", r.confidence + "%", "pct"),
+      textNode("div", "chance you make it", "pctlabel"),
       textNode("p", message(r)),
-      textNode("p", meta, "meta"),
-    ]);
+    ];
+    if (r.signal !== "green" && lastOpts && lastOpts.station === $("station").value && lastOpts.best) {
+      const b = lastOpts.options.find((o) => o.number === lastOpts.best);
+      if (b) nodes.push(textNode("p", "Plan B: " + b.name + " (" + b.number + ") at " + b.dep + ", " + b.confidence + "% safe.", "plan"));
+    }
+    nodes.push(textNode("p", meta, "meta"));
+    showBox(r.signal, nodes);
   } catch (e) {
-    showBox("", [textNode("p", "Cannot reach the server. Is local_server.py running?")]);
+    showBox("", [textNode("h2", "Can't reach the server"), textNode("p", "Start the API with: sam local start-api --port 8000")]);
   }
 }
 
 $("load").addEventListener("click", loadStations);
 $("find").addEventListener("click", findTrains);
-$("station").addEventListener("change", guessSize);
+$("station").addEventListener("change", () => { guessSize(); lastOpts = null; });
+$("replay").addEventListener("change", syncBadge);
 $("go").addEventListener("click", check);
+syncBadge();
+idle();
 loadStations();
 </script>
 </body>
