@@ -1,5 +1,6 @@
 import json
 
+from live import LiveUnavailable
 from risk import assess
 from trip import assess_trip, connection_options, get_stops
 
@@ -22,6 +23,7 @@ def _flag(value):
 def lambda_handler(event, context):
     q = event.get("queryStringParameters") or {}
     path = event.get("rawPath", "/assess")
+    live = _flag(q.get("live", "0"))
     try:
         if path == "/assess":
             return _reply(200, assess(
@@ -34,24 +36,28 @@ def lambda_handler(event, context):
                 delay_b=float(q.get("delay_b", 0)),
             ))
         if path == "/stops":
-            return _reply(200, get_stops(q["train"]))
+            return _reply(200, get_stops(q["train"], live))
         if path == "/trip":
-            age = float(q["age"]) if "age" in q else None
+            age = float(q["age"]) if "age" in q and not live else None
             return _reply(200, assess_trip(
                 q["train"], q["station"], q["dep"],
                 size=q.get("size", "medium"),
                 luggage=_flag(q.get("luggage", "0")),
                 age=age,
+                live=live,
             ))
         if path == "/options":
-            age = float(q["age"]) if "age" in q else None
+            age = float(q["age"]) if "age" in q and not live else None
             return _reply(200, connection_options(
                 q["train"], q["station"], q["to"].upper(),
                 size=q.get("size", "medium"),
                 luggage=_flag(q.get("luggage", "0")),
                 age=age,
+                live=live,
             ))
         return _reply(404, {"error": "Unknown path " + path})
+    except LiveUnavailable as e:
+        return _reply(503, {"error": str(e)})
     except FileNotFoundError:
         return _reply(404, {"error": "No saved data for that request yet"})
     except (KeyError, ValueError) as e:

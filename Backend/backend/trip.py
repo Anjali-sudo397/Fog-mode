@@ -9,12 +9,16 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from live import fetch_live
 from risk import assess
 
 SAMPLES = Path(__file__).parent / "samples"
 
 
-def load(train_no):
+def load(train_no, live=False):
+    """Train data: fresh from RailRadar (live=True) or the saved sample file."""
+    if live:
+        return fetch_live(train_no)
     path = SAMPLES / f"{train_no}_live.json"
     return json.loads(path.read_text(encoding="utf-8"))["data"]
 
@@ -29,9 +33,9 @@ def minutes_since(iso):
     return max(0.0, (now - updated).total_seconds() / 60)
 
 
-def get_stops(train_no):
+def get_stops(train_no, live=False):
     """Stops that have an arrival time, for the station dropdown."""
-    data = load(train_no)
+    data = load(train_no, live)
     return [
         {"code": s["stationCode"], "name": s["stationName"], "arr": hhmm(s["scheduledArrival"])}
         for s in data["route"]
@@ -39,9 +43,9 @@ def get_stops(train_no):
     ]
 
 
-def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None):
+def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None, live=False):
     """Risk for changing at `station` onto a train leaving at dep_b (HH:MM)."""
-    data = load(train_a)
+    data = load(train_a, live)
     stop = next((s for s in data["route"] if s["stationCode"] == station), None)
     if stop is None or not stop.get("scheduledArrival"):
         raise ValueError(f"{station} has no arrival time on train {train_a}")
@@ -63,6 +67,7 @@ def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None)
         "dep": dep_b,
         "delay": delay,
         "data_age_min": round(data_age),
+        "source": "live" if live else "saved",
     })
     return result
 
@@ -77,13 +82,13 @@ def load_between(src, dst):
     return json.loads(path.read_text(encoding="utf-8"))["data"]["trains"]
 
 
-def connection_options(train_a, station, dest, size="medium", luggage=False, age=None):
+def connection_options(train_a, station, dest, size="medium", luggage=False, age=None, live=False):
     """Every saved onward train from `station` to `dest`, each with a signal.
 
     Assumes the saved trains run on the day Train A reaches `station`,
     and that Train B itself is on time.
     """
-    data = load(train_a)
+    data = load(train_a, live)
     stop = next((s for s in data["route"] if s["stationCode"] == station), None)
     if stop is None or not stop.get("scheduledArrival"):
         raise ValueError(f"{station} has no arrival time on train {train_a}")
@@ -115,6 +120,7 @@ def connection_options(train_a, station, dest, size="medium", luggage=False, age
         "arr": arr,
         "delay": delay,
         "data_age_min": round(data_age),
+        "source": "live" if live else "saved",
         "options": options,
         "best": best,
     }

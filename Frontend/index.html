@@ -43,7 +43,7 @@
   .mark i b { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp-off); }
   .mark i b:nth-child(1) { background: var(--red); } .mark i b:nth-child(2) { background: var(--amber); } .mark i b:nth-child(3) { background: var(--green); }
   .badge { font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 99px; background: #fff3cf; color: #6b4e00; border: 1px solid #f0d98a; }
-  .badge[hidden] { display: none; }
+  .badge.live { background: #dff3e7; color: #17653a; border-color: #a9dcbd; }
 
   /* headline */
   .intro { padding: 34px 0 26px; max-width: 640px; }
@@ -117,7 +117,7 @@
 <div class="wrap">
   <div class="top">
     <div class="mark"><i aria-hidden="true"><b></b><b></b><b></b></i>Fog Mode</div>
-    <span class="badge" id="replayBadge">Replaying saved data</span>
+    <span class="badge" id="replayBadge"></span>
   </div>
 
   <div class="intro">
@@ -165,7 +165,7 @@
           </div>
           <div class="check">
             <input id="replay" type="checkbox" checked>
-            <label for="replay">Replay mode (treat saved data as fresh)</label>
+            <label for="replay">Replay mode (use saved data instead of live)</label>
           </div>
         </details>
       </section>
@@ -239,10 +239,16 @@ function baseParams() {
     luggage: $("luggage").checked ? 1 : 0,
   });
   if ($("replay").checked) params.set("age", 3);
+  else params.set("live", 1);
   return params;
 }
 
-function syncBadge() { $("replayBadge").hidden = !$("replay").checked; }
+function syncBadge() {
+  const replay = $("replay").checked;
+  const b = $("replayBadge");
+  b.textContent = replay ? "Replaying saved data" : "Live data from RailRadar";
+  b.className = replay ? "badge" : "badge live";
+}
 
 async function loadStations() {
   const train = $("train").value.trim();
@@ -251,7 +257,10 @@ async function loadStations() {
   $("options").replaceChildren();
   lastOpts = null;
   try {
-    const res = await fetch(API + "/stops?train=" + encodeURIComponent(train));
+    let res = await fetch(API + "/stops?train=" + encodeURIComponent(train));
+    if (res.status === 404 && !$("replay").checked) {
+      res = await fetch(API + "/stops?live=1&train=" + encodeURIComponent(train));
+    }
     const stops = await res.json();
     if (!res.ok) {
       showBox("", [textNode("h2", "Train not found"), textNode("p", stops.error || "Could not load that train.")]);
@@ -331,18 +340,17 @@ async function check() {
   }
   const params = baseParams();
   params.set("dep", $("dep").value);
-  const replay = $("replay").checked;
   showBox("", [textNode("h2", "Checking..."), textNode("p", "Asking the Lambda function.")]);
   try {
     const res = await fetch(API + "/trip?" + params);
     const r = await res.json();
     if (!res.ok) {
-      showBox("", [textNode("h2", "Could not check"), textNode("p", r.error || "Something went wrong.")]);
+      showBox("", [textNode("h2", res.status === 503 ? "Live data unavailable" : "Could not check"), textNode("p", r.error || "Something went wrong.")]);
       return;
     }
     const meta = "Train " + r.train + " reaches " + r.station_name + " at " + r.arr +
       ", running " + r.delay + " min late. Data is " + r.data_age_min + " min old" +
-      (replay ? " (replay)." : ".");
+      (r.source === "live" ? " (live)." : " (replay).");
     const nodes = [
       textNode("h2", HEADLINE[r.signal]),
       textNode("div", r.confidence + "%", "pct"),

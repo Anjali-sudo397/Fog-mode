@@ -12,10 +12,10 @@ In winter fog, Indian trains run late. A traveller on Train A who must catch Tra
 
 1. Pick Train A and the station where you change trains.
 2. Pick the train you want to catch (or let Fog Mode list the trains going to your destination).
-3. Get a clear signal:
+3. Get a clear signal, shown as a railway signal lamp:
    - **GREEN**: you should make it
    - **AMBER**: it is a coin flip, get ready for Plan B
-   - **RED**: you will probably miss it, with the next trains listed ("Plan B")
+   - **RED**: you will probably miss it, with the best next train named as Plan B
 4. A **confidence %** is shown, and it drops when the live data is old.
 
 ## How the risk is worked out
@@ -38,7 +38,8 @@ flowchart LR
     U[Traveller's browser] -->|HTTP GET| API[Amazon API Gateway HTTP API]
     API --> L[AWS Lambda: Fog Mode handler]
     L --> R[risk.py: confidence model]
-    L --> D[(Train data: RailRadar API, saved samples for replay)]
+    L -->|live mode| D[(RailRadar API)]
+    L -->|replay mode| S[(Saved samples)]
 ```
 
 ## Where AWS fits
@@ -52,14 +53,18 @@ flowchart LR
 
 Needs Python 3.12+, Docker Desktop and AWS SAM CLI.
 
+1. Get a free API key from railradar.in/developers (500 requests a month).
+2. Copy `env.example.json` to `env.json` and put your key in it. `env.json` is in `.gitignore`, so the key is never committed.
+3. Run:
+
 ```
 sam build
-sam local start-api --port 8000
+sam local start-api --port 8000 --env-vars env.json --warm-containers EAGER
 ```
 
-Then open `Frontend/index.html` in a browser.
+Then open `Frontend/index.html` in a browser. Untick **Replay mode** for live data.
 
-To run without Docker:
+To run without Docker (replay mode works, live mode needs `$env:RAILRADAR_KEY` set in the terminal first):
 
 ```
 python Backend/backend/local_server.py
@@ -67,22 +72,29 @@ python Backend/backend/local_server.py
 
 ## Live data and replay mode
 
-Train data comes from the independent RailRadar API (not Indian Railways), which has a free plan of 500 requests a month. To stay inside that limit and keep the demo repeatable, responses are saved in `Backend/backend/samples/`, and the page has a **Replay mode** that treats the saved data as fresh. Turn replay off and the confidence falls as the data ages, which shows the staleness feature.
+Train data comes from the independent RailRadar API (not Indian Railways), which has a free plan of 500 requests a month.
 
-The API key is never committed. Set it in your terminal: `$env:RAILRADAR_KEY="rg_..."`.
+- **Live mode** (Replay unticked): the Lambda function asks RailRadar for Train A's current delay on each check. Answers are cached for 90 seconds to protect the request limit. The confidence falls when RailRadar's own update time is old.
+- **Replay mode**: uses responses saved in `Backend/backend/samples/` and treats them as fresh, so the demo is repeatable and costs no requests. The page shows a "Replaying saved data" badge so this is never hidden.
+
+The list of onward trains (the timetable) always comes from saved files.
+
+The API key lives only in `env.json` on your own machine. It is never committed.
 
 ## Limits
 
-- Only routes with saved samples work in replay (currently Ujjain to Bhopal for Train 12919).
+- The list of onward trains needs a saved timetable file for each route (currently Ujjain to Bhopal).
 - Train B is assumed on time.
 - The risk thresholds are tunable estimates, not validated against real outcomes.
+- On a real AWS deploy the API key should move to AWS Secrets Manager or SSM Parameter Store, not a plain environment variable.
 
 ## Project layout
 
 ```
-Backend/backend/   risk model, trip logic, Lambda handler, data fetch scripts, samples
+Backend/backend/   risk model, trip logic, live data, Lambda handler, fetch scripts, samples
 Frontend/          single-page UI
 template.yaml      AWS SAM template
+env.example.json   shape of env.json (your real key goes in env.json, never committed)
 ```
 
 ## Built by
