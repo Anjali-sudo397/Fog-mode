@@ -9,7 +9,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from live import fetch_live
+from live import LiveUnavailable, fetch_live
 from risk import assess
 
 SAMPLES = Path(__file__).parent / "samples"
@@ -43,14 +43,35 @@ def get_stops(train_no, live=False):
     ]
 
 
-def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None, live=False):
-    """Risk for changing at `station` onto a train leaving at dep_b (HH:MM)."""
+def train_b_delay(train_b, station):
+    """How late Train B leaves `station`, from live data. None if unknown."""
+    try:
+        data = load(train_b, True)
+    except LiveUnavailable:
+        return None
+    stop = next((s for s in data["route"] if s["stationCode"] == station), None)
+    delay = (stop or {}).get("delayDeparture")
+    if delay is None:
+        delay = data.get("delayMinutes")
+    if delay is None:
+        return None
+    return max(0, delay)  # trains do not leave early
+
+
+def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None, live=False,
+                train_b=None):
+    """Risk for changing at `station` onto a train leaving at dep_b (HH:MM).
+
+    With live=True and a train_b number, Train B's own delay is looked up too.
+    Otherwise Train B is assumed to be on time.
+    """
     data = load(train_a, live)
     stop = next((s for s in data["route"] if s["stationCode"] == station), None)
     if stop is None or not stop.get("scheduledArrival"):
         raise ValueError(f"{station} has no arrival time on train {train_a}")
     delay = data.get("delayMinutes") or 0
     data_age = minutes_since(data["lastUpdatedAt"]) if age is None else age
+    delay_b = train_b_delay(train_b, station) if (live and train_b) else None
     result = assess(
         arr_a=hhmm(stop["scheduledArrival"]),
         dep_b=dep_b,
@@ -58,6 +79,7 @@ def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None,
         minutes_since_update=data_age,
         station_size=size,
         luggage=luggage,
+        delay_b=delay_b or 0,
     )
     result.update({
         "train": train_a,
@@ -68,6 +90,9 @@ def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None,
         "delay": delay,
         "data_age_min": round(data_age),
         "source": "live" if live else "saved",
+        "train_b": train_b if delay_b is not None else None,
+        "delay_b": delay_b if delay_b is not None else 0,
+        "b_source": "live" if delay_b is not None else "assumed",
     })
     return result
 

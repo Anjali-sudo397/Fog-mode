@@ -45,6 +45,7 @@ def lambda_handler(event, context):
                 luggage=_flag(q.get("luggage", "0")),
                 age=age,
                 live=live,
+                train_b=q.get("train_b"),
             ))
         if path == "/options":
             age = float(q["age"]) if "age" in q and not live else None

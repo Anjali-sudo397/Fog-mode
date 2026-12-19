@@ -191,6 +191,7 @@
 const API = "http://localhost:8000";
 const $ = (id) => document.getElementById(id);
 let lastOpts = null;
+let pickedB = null; // Train B number chosen from the list
 
 function textNode(tag, text, cls) {
   const el = document.createElement(tag);
@@ -256,6 +257,7 @@ async function loadStations() {
   sel.replaceChildren();
   $("options").replaceChildren();
   lastOpts = null;
+  pickedB = null;
   try {
     let res = await fetch(API + "/stops?train=" + encodeURIComponent(train));
     if (res.status === 404 && !$("replay").checked) {
@@ -318,7 +320,7 @@ async function findTrains() {
       dot.className = "dot " + o.signal;
       res2.append(dot, document.createTextNode(o.confidence + "%"));
       row.append(textNode("span", o.dep, "time"), name, res2);
-      const pick = () => { $("dep").value = o.dep; check(); };
+      const pick = () => { $("dep").value = o.dep; pickedB = o.number; check(); };
       row.addEventListener("click", pick);
       row.addEventListener("keydown", (e) => { if (e.key === "Enter") pick(); });
       return row;
@@ -340,6 +342,7 @@ async function check() {
   }
   const params = baseParams();
   params.set("dep", $("dep").value);
+  if (pickedB && !$("replay").checked) params.set("train_b", pickedB);
   showBox("", [textNode("h2", "Checking..."), textNode("p", "Asking the Lambda function.")]);
   try {
     const res = await fetch(API + "/trip?" + params);
@@ -350,7 +353,10 @@ async function check() {
     }
     const meta = "Train " + r.train + " reaches " + r.station_name + " at " + r.arr +
       ", running " + r.delay + " min late. Data is " + r.data_age_min + " min old" +
-      (r.source === "live" ? " (live)." : " (replay).");
+      (r.source === "live" ? " (live)." : " (replay).") +
+      (r.b_source === "live"
+        ? " Train " + r.train_b + " is running " + r.delay_b + " min late."
+        : " Train B is assumed on time.");
     const nodes = [
       textNode("h2", HEADLINE[r.signal]),
       textNode("div", r.confidence + "%", "pct"),
@@ -373,6 +379,7 @@ $("find").addEventListener("click", findTrains);
 $("station").addEventListener("change", () => { guessSize(); lastOpts = null; });
 $("replay").addEventListener("change", syncBadge);
 $("go").addEventListener("click", check);
+$("dep").addEventListener("input", () => { pickedB = null; });
 syncBadge();
 idle();
 loadStations();
