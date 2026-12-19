@@ -153,6 +153,11 @@
       <section class="card">
         <details>
           <summary>More options</summary>
+          <label for="lang">Language</label>
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="hi">Hinglish</option>
+          </select>
           <label for="size">Station size</label>
           <select id="size">
             <option value="small">Small</option>
@@ -191,6 +196,7 @@
 const API = "http://localhost:8000";
 const $ = (id) => document.getElementById(id);
 let lastOpts = null;
+let lastTrip = null;
 let pickedB = null; // Train B number chosen from the list
 
 function textNode(tag, text, cls) {
@@ -211,19 +217,35 @@ function showBox(cls, nodes) {
 }
 
 function idle() {
+  lastTrip = null;
   showBox("", [
     textNode("h2", "No signal yet"),
     textNode("p", "Pick your trains, then tap Check my connection."),
   ]);
 }
 
-const HEADLINE = { green: "You'll make it", amber: "Cutting it close", red: "You'll likely miss it" };
+const TEXT = {
+  en: {
+    headline: { green: "You'll make it", amber: "Cutting it close", red: "You'll likely miss it" },
+    chance: "chance you make it",
+    green: (m) => "About " + m + " min to spare after allowing time to change platforms.",
+    amber: (m) => "Only " + m + " min of slack. Move fast and be ready for Plan B.",
+    red: (m) => "About " + m + " min short, even if you hurry.",
+    plan: (b) => "Plan B: " + b.name + " (" + b.number + ") at " + b.dep + ", " + b.confidence + "% safe.",
+  },
+  hi: {
+    headline: { green: "Aap pakad loge", amber: "Thoda tight hai", red: "Train chhoot sakti hai" },
+    chance: "chance ki aap connection pakad lenge",
+    green: (m) => "Platform badalne ka time chhodkar bhi lagbhag " + m + " min bache hain.",
+    amber: (m) => "Sirf " + m + " min ka gap hai. Tez chaliye aur Plan B ready rakhiye.",
+    red: (m) => "Tez chalne par bhi lagbhag " + m + " min kam pad rahe hain.",
+    plan: (b) => "Plan B: " + b.name + " (" + b.number + ") " + b.dep + " baje, " + b.confidence + "% surakshit.",
+  },
+};
+const T = () => TEXT[$("lang").value] || TEXT.en;
 
 function message(r) {
-  const s = Math.abs(r.slack_min);
-  if (r.signal === "green") return "About " + s + " min to spare after allowing time to change platforms.";
-  if (r.signal === "amber") return "Only " + s + " min of slack. Move fast and be ready for Plan B.";
-  return "About " + s + " min short, even if you hurry.";
+  return T()[r.signal](Math.abs(r.slack_min));
 }
 
 function guessSize() {
@@ -343,6 +365,7 @@ async function check() {
   const params = baseParams();
   params.set("dep", $("dep").value);
   if (pickedB && !$("replay").checked) params.set("train_b", pickedB);
+  lastTrip = null;
   showBox("", [textNode("h2", "Checking..."), textNode("p", "Asking the Lambda function.")]);
   try {
     const res = await fetch(API + "/trip?" + params);
@@ -351,6 +374,17 @@ async function check() {
       showBox("", [textNode("h2", res.status === 503 ? "Live data unavailable" : "Could not check"), textNode("p", r.error || "Something went wrong.")]);
       return;
     }
+    lastTrip = r;
+    renderTrip();
+  } catch (e) {
+    showBox("", [textNode("h2", "Can't reach the server"), textNode("p", "Start the API with: sam local start-api --port 8000")]);
+  }
+}
+
+function renderTrip() {
+  const r = lastTrip;
+  if (!r) return;
+  {
     const meta = "Train " + r.train + " reaches " + r.station_name + " at " + r.arr +
       ", running " + r.delay + " min late. Data is " + r.data_age_min + " min old" +
       (r.source === "live" ? " (live)." : " (replay).") +
@@ -358,19 +392,17 @@ async function check() {
         ? " Train " + r.train_b + " is running " + r.delay_b + " min late."
         : " Train B is assumed on time.");
     const nodes = [
-      textNode("h2", HEADLINE[r.signal]),
+      textNode("h2", T().headline[r.signal]),
       textNode("div", r.confidence + "%", "pct"),
-      textNode("div", "chance you make it", "pctlabel"),
+      textNode("div", T().chance, "pctlabel"),
       textNode("p", message(r)),
     ];
     if (r.signal !== "green" && lastOpts && lastOpts.station === $("station").value && lastOpts.best) {
       const b = lastOpts.options.find((o) => o.number === lastOpts.best);
-      if (b) nodes.push(textNode("p", "Plan B: " + b.name + " (" + b.number + ") at " + b.dep + ", " + b.confidence + "% safe.", "plan"));
+      if (b) nodes.push(textNode("p", T().plan(b), "plan"));
     }
     nodes.push(textNode("p", meta, "meta"));
     showBox(r.signal, nodes);
-  } catch (e) {
-    showBox("", [textNode("h2", "Can't reach the server"), textNode("p", "Start the API with: sam local start-api --port 8000")]);
   }
 }
 
@@ -379,7 +411,9 @@ $("find").addEventListener("click", findTrains);
 $("station").addEventListener("change", () => { guessSize(); lastOpts = null; });
 $("replay").addEventListener("change", syncBadge);
 $("go").addEventListener("click", check);
+$("lang").addEventListener("change", () => { try { localStorage.setItem("lang", $("lang").value); } catch (e) {} renderTrip(); });
 $("dep").addEventListener("input", () => { pickedB = null; });
+try { $("lang").value = localStorage.getItem("lang") || "en"; } catch (e) {}
 syncBadge();
 idle();
 loadStations();
