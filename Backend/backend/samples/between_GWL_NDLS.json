@@ -1,0 +1,552 @@
+{
+  "success": true,
+  "data": {
+    "from": {
+      "code": "GWL",
+      "name": "Gwalior Jn"
+    },
+    "to": {
+      "code": "NDLS",
+      "name": "New Delhi"
+    },
+    "trains": [
+      {
+        "train": {
+          "number": "20805",
+          "name": "Andhra Pradesh Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "01:11",
+          "day": 3,
+          "sequence": 249
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "05:40",
+          "day": 3,
+          "sequence": 294
+        },
+        "distance": 313.1,
+        "duration": 269,
+        "totalHaltsBetween": 1
+      },
+      {
+        "train": {
+          "number": "12621",
+          "name": "Tamil Nadu Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "01:34",
+          "day": 3,
+          "sequence": 265
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "06:30",
+          "day": 3,
+          "sequence": 310
+        },
+        "distance": 313.1,
+        "duration": 296,
+        "totalHaltsBetween": 2
+      },
+      {
+        "train": {
+          "number": "11841",
+          "name": "Kurukshetra Junction GITA JAYANTI EX",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "01:44",
+          "day": 2,
+          "sequence": 39
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "08:45",
+          "day": 2,
+          "sequence": 84
+        },
+        "distance": 313,
+        "duration": 421,
+        "totalHaltsBetween": 9
+      },
+      {
+        "train": {
+          "number": "12723",
+          "name": "Telangana Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "02:47",
+          "day": 2,
+          "sequence": 185
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "08:00",
+          "day": 2,
+          "sequence": 230
+        },
+        "distance": 313,
+        "duration": 313,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "12627",
+          "name": "Karnataka Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "04:07",
+          "day": 3,
+          "sequence": 261
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "09:00",
+          "day": 3,
+          "sequence": 306
+        },
+        "distance": 313,
+        "duration": 293,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "12751",
+          "name": "Nanded - Jammutavi Humsafar Express",
+          "type": "Humsafar Express",
+          "runDays": [
+            "fri"
+          ],
+          "runningDaysBitmap": 16
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "05:11",
+          "day": 2,
+          "sequence": 151
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "10:10",
+          "day": 2,
+          "sequence": 196
+        },
+        "distance": 313.1,
+        "duration": 299,
+        "totalHaltsBetween": 2
+      },
+      {
+        "train": {
+          "number": "12715",
+          "name": "Sachkhand Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "07:37",
+          "day": 2,
+          "sequence": 165
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "13:05",
+          "day": 2,
+          "sequence": 210
+        },
+        "distance": 313.1,
+        "duration": 328,
+        "totalHaltsBetween": 6
+      },
+      {
+        "train": {
+          "number": "12625",
+          "name": "Kerala Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "08:42",
+          "day": 3,
+          "sequence": 392
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "13:30",
+          "day": 3,
+          "sequence": 437
+        },
+        "distance": 313,
+        "duration": 288,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "20807",
+          "name": "Hirakud Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "tue",
+            "fri",
+            "sat"
+          ],
+          "runningDaysBitmap": 50
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "08:57",
+          "day": 2,
+          "sequence": 242
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "14:30",
+          "day": 2,
+          "sequence": 287
+        },
+        "distance": 313.1,
+        "duration": 333,
+        "totalHaltsBetween": 3
+      },
+      {
+        "train": {
+          "number": "11077",
+          "name": "Jhelum Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "15:26",
+          "day": 2,
+          "sequence": 163
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "21:20",
+          "day": 2,
+          "sequence": 208
+        },
+        "distance": 313,
+        "duration": 354,
+        "totalHaltsBetween": 7
+      },
+      {
+        "train": {
+          "number": "12137",
+          "name": "Punjab Mail",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "15:42",
+          "day": 2,
+          "sequence": 179
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "21:25",
+          "day": 2,
+          "sequence": 224
+        },
+        "distance": 313.1,
+        "duration": 343,
+        "totalHaltsBetween": 8
+      },
+      {
+        "train": {
+          "number": "12001",
+          "name": "Rani Kamlapati - New Delhi Shatabdi Express",
+          "type": "Shatabdi Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "19:45",
+          "day": 1,
+          "sequence": 53
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "23:50",
+          "day": 1,
+          "sequence": 98
+        },
+        "distance": 313,
+        "duration": 245,
+        "totalHaltsBetween": 4
+      },
+      {
+        "train": {
+          "number": "11057",
+          "name": "Amritsar Express",
+          "type": "Mail/Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "21:53",
+          "day": 2,
+          "sequence": 177
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "03:30",
+          "day": 3,
+          "sequence": 221
+        },
+        "distance": 313.1,
+        "duration": 337,
+        "totalHaltsBetween": 8
+      },
+      {
+        "train": {
+          "number": "12919",
+          "name": "Malwa SF Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "22:56",
+          "day": 1,
+          "sequence": 93
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "04:15",
+          "day": 2,
+          "sequence": 138
+        },
+        "distance": 313.1,
+        "duration": 319,
+        "totalHaltsBetween": 9
+      },
+      {
+        "train": {
+          "number": "12615",
+          "name": "Grand Trunk Express",
+          "type": "Superfast Express",
+          "runDays": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "runningDaysBitmap": 127
+        },
+        "from": {
+          "code": "GWL",
+          "name": "Gwalior Jn",
+          "city": "Gwalior",
+          "departure": "23:57",
+          "day": 2,
+          "sequence": 265
+        },
+        "to": {
+          "code": "NDLS",
+          "name": "New Delhi",
+          "city": "Delhi",
+          "arrival": "05:10",
+          "day": 3,
+          "sequence": 310
+        },
+        "distance": 313.1,
+        "duration": 313,
+        "totalHaltsBetween": 7
+      }
+    ],
+    "count": 15
+  },
+  "meta": {
+    "timestamp": "2026-12-19T13:52:33+05:30",
+    "traceId": "c83497bc-ccbb-4cec-848c-8a3bd48a1ee3",
+    "source": "database",
+    "executionTime": 160
+  }
+}

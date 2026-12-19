@@ -102,6 +102,16 @@ def _clock(value):
     return datetime.fromisoformat(value).strftime("%H:%M") if "T" in value else value[:5]
 
 
+MAX_WAIT_MIN = 8 * 60  # show onward trains leaving within 8 hours of Train A's arrival
+
+
+def _minutes_after(arr, dep):
+    """Minutes from `arr` to the next time the clock shows `dep` (wraps past midnight)."""
+    a = int(arr[:2]) * 60 + int(arr[3:5])
+    d = int(dep[:2]) * 60 + int(dep[3:5])
+    return (d - a) % 1440
+
+
 def load_between(src, dst):
     path = SAMPLES / f"between_{src}_{dst}.json"
     return json.loads(path.read_text(encoding="utf-8"))["data"]["trains"]
@@ -123,11 +133,15 @@ def connection_options(train_a, station, dest, size="medium", luggage=False, age
 
     options = []
     for t in load_between(station, dest):
+        if t["train"]["number"] == str(train_a):  # not a connection: it is Train A itself
+            continue
         dep = _clock(t["from"]["departure"])
-        if dep < arr:  # already left before Train A was due
+        gap = _minutes_after(arr, dep)
+        if gap > MAX_WAIT_MIN:  # left long before Train A, or far too late to matter
             continue
         r = assess(arr, dep, delay, data_age, size, luggage)
         options.append({
+            "gap": gap,
             "number": t["train"]["number"],
             "name": t["train"]["name"],
             "dep": dep,
@@ -136,7 +150,9 @@ def connection_options(train_a, station, dest, size="medium", luggage=False, age
             "confidence": r["confidence"],
             "slack_min": r["slack_min"],
         })
-    options.sort(key=lambda o: o["dep"])
+    options.sort(key=lambda o: o["gap"])  # by waiting time, so after-midnight trains sort correctly
+    for o in options:
+        del o["gap"]
     best = next((o["number"] for o in options if o["signal"] == "green"), None)
     return {
         "station": station,
