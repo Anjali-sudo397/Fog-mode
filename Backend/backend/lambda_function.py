@@ -25,6 +25,7 @@ def lambda_handler(event, context):
     path = event.get("rawPath", "/assess")
     live = _flag(q.get("live", "0"))
     try:
+        extra = max(0.0, min(float(q.get("extra", 0)), 240.0))  # simulated fog delay (min)
         if path == "/assess":
             return _reply(200, assess(
                 arr_a=q["arr"],
@@ -46,6 +47,7 @@ def lambda_handler(event, context):
                 age=age,
                 live=live,
                 train_b=q.get("train_b"),
+                extra=extra,
             ))
         if path == "/options":
             age = float(q["age"]) if "age" in q and not live else None
@@ -55,6 +57,7 @@ def lambda_handler(event, context):
                 luggage=_flag(q.get("luggage", "0")),
                 age=age,
                 live=live,
+                extra=extra,
             ))
         return _reply(404, {"error": "Unknown path " + path})
     except LiveUnavailable as e:

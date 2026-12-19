@@ -99,6 +99,11 @@
   .dot.green { background: var(--green); } .dot.amber { background: var(--amber); } .dot.red { background: var(--red); }
   .best { font-size: 12px; font-weight: 600; background: #dff3e7; color: #17653a; border-radius: 99px; padding: 2px 9px; margin-left: 8px; white-space: nowrap; }
 
+  .sim { background: #fff9e8; border-color: #efdca0; }
+  .sim h2.sec { margin-bottom: 4px; }
+  .sim p { margin: 0 0 12px; font-size: 14px; color: var(--steel); }
+  .sim .val { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.4px; }
+  input[type=range] { padding: 0; height: 28px; border: 0; background: transparent; accent-color: var(--ink); }
   details summary { cursor: pointer; font-weight: 500; color: var(--steel); }
   .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
   .check input { width: 18px; height: 18px; accent-color: var(--ink); }
@@ -161,6 +166,13 @@
         <div id="options"></div>
         <label for="dep">Or enter the departure time yourself</label>
         <input id="dep" type="time" value="14:30">
+      </section>
+
+      <section class="card sim">
+        <h2 class="sec">What if fog gets worse?</h2>
+        <p>Add extra delay to your first train and watch the signals change. This is a simulation.</p>
+        <label for="extra">Extra delay: <span class="val" id="extraVal">+0 min</span></label>
+        <input id="extra" type="range" min="0" max="240" step="5" value="0">
       </section>
 
       <section class="card">
@@ -276,6 +288,7 @@ function baseParams() {
   });
   if ($("replay").checked) params.set("age", 3);
   else params.set("live", 1);
+  if (+$("extra").value > 0) params.set("extra", $("extra").value);
   return params;
 }
 
@@ -401,6 +414,7 @@ function renderTrip() {
     const meta = "Train " + r.train + " reaches " + r.station_name + " at " + r.arr +
       ", running " + r.delay + " min late. Data is " + r.data_age_min + " min old" +
       (r.source === "live" ? " (live)." : " (replay).") +
+      (r.extra_delay > 0 ? " Includes +" + r.extra_delay + " min of simulated fog delay." : "") +
       (r.b_source === "live"
         ? " Train " + r.train_b + " is running " + r.delay_b + " min late."
         : " Train B is assumed on time.");
@@ -412,7 +426,7 @@ function renderTrip() {
     ];
     if (r.signal !== "green" && lastOpts && lastOpts.station === $("station").value && lastOpts.best) {
       const b = lastOpts.options.find((o) => o.number === lastOpts.best);
-      if (b) nodes.push(textNode("p", T().plan(b), "plan"));
+      if (b && b.dep !== $("dep").value) nodes.push(textNode("p", T().plan(b), "plan"));
     }
     nodes.push(textNode("p", meta, "meta"));
     showBox(r.signal, nodes);
@@ -424,6 +438,11 @@ $("find").addEventListener("click", findTrains);
 $("station").addEventListener("change", () => { guessSize(); lastOpts = null; });
 $("replay").addEventListener("change", syncBadge);
 $("go").addEventListener("click", check);
+$("extra").addEventListener("input", () => { $("extraVal").textContent = "+" + $("extra").value + " min"; });
+$("extra").addEventListener("change", async () => {
+  if ($("options").querySelector(".opt")) await findTrains();
+  if (lastTrip) check();
+});
 $("lang").addEventListener("change", () => { try { localStorage.setItem("lang", $("lang").value); } catch (e) {} renderTrip(); });
 $("dep").addEventListener("input", () => { pickedB = null; });
 try { $("lang").value = localStorage.getItem("lang") || "en"; } catch (e) {}

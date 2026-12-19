@@ -59,17 +59,18 @@ def train_b_delay(train_b, station):
 
 
 def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None, live=False,
-                train_b=None):
+                train_b=None, extra=0):
     """Risk for changing at `station` onto a train leaving at dep_b (HH:MM).
 
     With live=True and a train_b number, Train B's own delay is looked up too.
     Otherwise Train B is assumed to be on time.
+    `extra` adds simulated fog delay (minutes) to Train A, for the "what if" slider.
     """
     data = load(train_a, live)
     stop = next((s for s in data["route"] if s["stationCode"] == station), None)
     if stop is None or not stop.get("scheduledArrival"):
         raise ValueError(f"{station} has no arrival time on train {train_a}")
-    delay = data.get("delayMinutes") or 0
+    delay = (data.get("delayMinutes") or 0) + extra
     data_age = minutes_since(data["lastUpdatedAt"]) if age is None else age
     delay_b = train_b_delay(train_b, station) if (live and train_b) else None
     result = assess(
@@ -88,6 +89,7 @@ def assess_trip(train_a, station, dep_b, size="medium", luggage=False, age=None,
         "arr": hhmm(stop["scheduledArrival"]),
         "dep": dep_b,
         "delay": delay,
+        "extra_delay": extra,
         "data_age_min": round(data_age),
         "source": "live" if live else "saved",
         "train_b": train_b if delay_b is not None else None,
@@ -117,7 +119,8 @@ def load_between(src, dst):
     return json.loads(path.read_text(encoding="utf-8"))["data"]["trains"]
 
 
-def connection_options(train_a, station, dest, size="medium", luggage=False, age=None, live=False):
+def connection_options(train_a, station, dest, size="medium", luggage=False, age=None, live=False,
+                       extra=0):
     """Every saved onward train from `station` to `dest`, each with a signal.
 
     Assumes the saved trains run on the day Train A reaches `station`,
@@ -128,7 +131,7 @@ def connection_options(train_a, station, dest, size="medium", luggage=False, age
     if stop is None or not stop.get("scheduledArrival"):
         raise ValueError(f"{station} has no arrival time on train {train_a}")
     arr = hhmm(stop["scheduledArrival"])
-    delay = data.get("delayMinutes") or 0
+    delay = (data.get("delayMinutes") or 0) + extra
     data_age = minutes_since(data["lastUpdatedAt"]) if age is None else age
 
     options = []
@@ -153,13 +156,19 @@ def connection_options(train_a, station, dest, size="medium", luggage=False, age
     options.sort(key=lambda o: o["gap"])  # by waiting time, so after-midnight trains sort correctly
     for o in options:
         del o["gap"]
+    # best = first green train; if none is green, the safest amber one; red is never "best"
     best = next((o["number"] for o in options if o["signal"] == "green"), None)
+    if best is None:
+        ambers = [o for o in options if o["signal"] == "amber"]
+        if ambers:
+            best = max(ambers, key=lambda o: o["confidence"])["number"]
     return {
         "station": station,
         "station_name": stop["stationName"],
         "dest": dest,
         "arr": arr,
         "delay": delay,
+        "extra_delay": extra,
         "data_age_min": round(data_age),
         "source": "live" if live else "saved",
         "options": options,
