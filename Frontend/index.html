@@ -127,6 +127,71 @@
   #result.green #verdict .pct { color: #167a43; } #result.amber #verdict .pct { color: #9a6a00; } #result.red #verdict .pct { color: #b82a20; }
   @media (max-width: 420px) { #result { grid-template-columns: 74px 1fr; gap: 14px; padding: 16px; } .housing { width: 70px; } .lamp { width: 42px; height: 42px; } #verdict .pct { font-size: 52px; } }
 
+
+  /* the railway policeman */
+  .stage { grid-column: 1 / -1; position: relative; display: flex; justify-content: center; align-items: flex-end; height: 178px; margin-top: 4px; border-bottom: 5px solid var(--board); border-radius: 0 0 4px 4px; --flag: #576b7a; }
+  #result.green .stage { --flag: var(--green); } #result.amber .stage { --flag: var(--amber); } #result.red .stage { --flag: var(--red); }
+  .cop { height: 170px; width: auto; overflow: visible; }
+  .cop .skin { fill: #e0ac82; } .cop .khaki { fill: #c8b078; } .cop .khaki-d { fill: #a99359; } .cop .dark { fill: #2a2118; } .cop .belt { fill: #4a3b22; }
+  .cop .flag { fill: var(--flag); transition: fill .3s; }
+  .cop g { transform-box: view-box; }
+  .cop .m, .cop .ev, .cop .fx { display: none; }
+  .cop .m-idle, .cop .ev-open { display: inline; }
+  #bubble { position: absolute; top: 6px; left: calc(50% + 46px); max-width: 44%; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 6px 10px; font-family: var(--display); font-weight: 600; font-size: 15px; line-height: 1.2; }
+  #bubble::before { content: ""; position: absolute; left: -9px; bottom: 10px; width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+
+  /* poses */
+  .cop .armL { transform-origin: 67px 100px; } .cop .armR { transform-origin: 133px 100px; }
+  .cop .legL { transform-origin: 90px 138px; } .cop .legR { transform-origin: 110px 138px; }
+  .cop .head { transform-origin: 100px 90px; } .cop .all { transform-origin: 100px 195px; }
+  .cop .armR { transform: rotate(-24deg); }
+  .cop .all { animation: breathe 3s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scaleY(1.015); } }
+
+  #result.green .m-idle, #result.amber .m-idle, #result.red .m-idle, #result.green .ev-open, #result.red .ev-open { display: none; }
+  #result.green .m-green, #result.green .ev-happy, #result.green .fx-green { display: inline; }
+  #result.amber .m-amber, #result.amber .fx-amber { display: inline; }
+  #result.red .m-red, #result.red .ev-sad, #result.red .fx-red { display: inline; }
+
+  #result.green .all { animation: hop .52s ease-in-out infinite; }
+  #result.green .armL { animation: waveL .52s ease-in-out infinite alternate; }
+  #result.green .armR { animation: waveR .52s ease-in-out infinite alternate; }
+  #result.green .legL { animation: kickL .52s ease-in-out infinite alternate; }
+  #result.green .legR { animation: kickR .52s ease-in-out infinite alternate; }
+  #result.green .head { animation: nod 1.04s ease-in-out infinite; }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes waveL { from { transform: rotate(158deg); } to { transform: rotate(108deg); } }
+  @keyframes waveR { from { transform: rotate(-108deg); } to { transform: rotate(-158deg); } }
+  @keyframes kickL { from { transform: rotate(10deg); } to { transform: rotate(-12deg); } }
+  @keyframes kickR { from { transform: rotate(12deg); } to { transform: rotate(-10deg); } }
+  @keyframes nod { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  #result.green .confetti { animation: fall 1.6s linear infinite; }
+  #result.green .confetti:nth-of-type(2n) { animation-duration: 2.1s; animation-delay: -.7s; }
+  #result.green .confetti:nth-of-type(3n) { animation-duration: 1.3s; animation-delay: -.3s; }
+  @keyframes fall { from { transform: translateY(-22px); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(150px); opacity: .9; } }
+  #result.green .note { animation: floaty 1.4s ease-out infinite; }
+  @keyframes floaty { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+
+  #result.amber .all { animation: jog .3s ease-in-out infinite; }
+  #result.amber .armL { animation: swingL .3s ease-in-out infinite alternate; }
+  #result.amber .armR { animation: swingR .3s ease-in-out infinite alternate; }
+  #result.amber .legL { animation: kickL .3s ease-in-out infinite alternate; }
+  #result.amber .legR { animation: kickR .3s ease-in-out infinite alternate; }
+  @keyframes jog { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes swingL { from { transform: rotate(35deg); } to { transform: rotate(-30deg); } }
+  @keyframes swingR { from { transform: rotate(-65deg); } to { transform: rotate(-120deg); } }
+  #result.amber .sweat { animation: drip 1s ease-in infinite; }
+  @keyframes drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(16px); opacity: 0; } }
+
+  #result.red .all { animation: sway 3.2s ease-in-out infinite; }
+  #result.red .head { transform: rotate(11deg) translateY(5px); }
+  #result.red .armL { transform: rotate(7deg); } #result.red .armR { transform: rotate(5deg); }
+  #result.red .legL { transform: rotate(3deg); } #result.red .legR { transform: rotate(-3deg); }
+  @keyframes sway { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+  #result.red .tear { animation: cry 1.1s ease-in infinite; }
+  #result.red .tear:nth-of-type(2) { animation-delay: -.5s; }
+  @keyframes cry { from { transform: translateY(0); opacity: 1; } to { transform: translateY(26px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cop, .cop * { animation: none !important; } }
   footer { margin-top: 26px; color: var(--steel); font-size: 13px; }
   @media (prefers-reduced-motion: reduce) { .lamp, button { transition: none; } }
 </style>
@@ -210,6 +275,56 @@
           <div class="post"></div>
         </div>
         <div id="verdict"></div>
+        <div class="stage" aria-hidden="true">
+          <div id="bubble"></div>
+          <svg class="cop" viewBox="0 0 200 210">
+            <ellipse cx="100" cy="203" rx="48" ry="6" fill="rgba(19,34,46,.14)"/>
+            <g class="fx fx-green">
+              <rect class="confetti" x="40" y="10" width="7" height="11" rx="2" fill="#f5a800"/>
+              <rect class="confetti" x="62" y="4" width="7" height="11" rx="2" fill="#22a55a"/>
+              <rect class="confetti" x="150" y="8" width="7" height="11" rx="2" fill="#e03c31"/>
+              <rect class="confetti" x="172" y="14" width="7" height="11" rx="2" fill="#3b82c4"/>
+              <rect class="confetti" x="24" y="26" width="7" height="11" rx="2" fill="#e03c31"/>
+              <rect class="confetti" x="128" y="2" width="7" height="11" rx="2" fill="#f5a800"/>
+              <text class="note" x="30" y="96" font-size="26" fill="#576b7a">&#9834;</text>
+              <text class="note" x="164" y="84" font-size="22" fill="#576b7a" style="animation-delay:-.7s">&#9835;</text>
+            </g>
+            <g class="all">
+              <g class="legL"><rect class="khaki-d" x="83" y="136" width="15" height="52" rx="6"/><rect class="dark" x="77" y="184" width="26" height="11" rx="5"/></g>
+              <g class="legR"><rect class="khaki-d" x="102" y="136" width="15" height="52" rx="6"/><rect class="dark" x="97" y="184" width="26" height="11" rx="5"/></g>
+              <rect class="khaki" x="72" y="90" width="56" height="62" rx="13"/>
+              <rect class="belt" x="72" y="132" width="56" height="9"/>
+              <rect x="95" y="131" width="10" height="11" rx="2" fill="#f2c230"/>
+              <path d="M92 90l8 14 8-14z" fill="#e8d8a8"/>
+              <circle cx="100" cy="112" r="1.8" fill="#4a3b22"/><circle cx="100" cy="122" r="1.8" fill="#4a3b22"/>
+              <rect x="80" y="104" width="13" height="11" rx="2" fill="none" stroke="#a99359" stroke-width="2"/>
+              <circle cx="116" cy="108" r="5" fill="#f2c230"/>
+              <g class="armL"><rect class="khaki" x="60" y="94" width="14" height="48" rx="7"/><circle class="skin" cx="67" cy="146" r="8"/></g>
+              <g class="armR"><rect class="khaki" x="126" y="94" width="14" height="48" rx="7"/><circle class="skin" cx="133" cy="146" r="8"/>
+                <rect x="131.5" y="100" width="3" height="52" rx="1.5" fill="#4a3b22"/>
+                <path class="flag" d="M134.5 102h26l-8 9 8 9h-26z"/></g>
+              <g class="head">
+                <rect class="skin" x="91" y="80" width="18" height="14" rx="5"/>
+                <circle class="skin" cx="76.5" cy="66" r="5"/><circle class="skin" cx="123.5" cy="66" r="5"/>
+                <circle class="skin" cx="100" cy="64" r="24"/>
+                <g class="ev ev-open"><circle class="dark" cx="91" cy="64" r="2.8"/><circle class="dark" cx="109" cy="64" r="2.8"/></g>
+                <g class="ev ev-happy"><path d="M86 66q5-8 10 0M104 66q5-8 10 0" fill="none" stroke="#2a2118" stroke-width="2.6" stroke-linecap="round"/></g>
+                <g class="ev ev-sad"><path d="M87 68q4-6 8 0" fill="none" stroke="#2a2118" stroke-width="2.4" stroke-linecap="round" transform="rotate(180 91 66)"/><path d="M105 68q4-6 8 0" fill="none" stroke="#2a2118" stroke-width="2.4" stroke-linecap="round" transform="rotate(180 109 66)"/><path d="M85 58l11 4M115 58l-11 4" stroke="#2a2118" stroke-width="2.4" stroke-linecap="round"/></g>
+                <path d="M84 74q16 10 32 0q-4 8-16 8t-16-8z" fill="#3a2a1a"/>
+                <g class="m m-idle"><path d="M93 78q7 4 14 0" fill="none" stroke="#7a4a2a" stroke-width="2.2" stroke-linecap="round"/></g>
+                <g class="m m-green"><path d="M90 76q10 14 20 0z" fill="#7a2a2a"/><path d="M93 77h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
+                <g class="m m-amber"><ellipse cx="100" cy="79" rx="6" ry="5" fill="#7a2a2a"/></g>
+                <g class="m m-red"><path d="M92 82q8-8 16 0" fill="none" stroke="#7a4a2a" stroke-width="2.4" stroke-linecap="round"/></g>
+                <path d="M74 56q26-38 52 0z" class="khaki-d" style="fill:#b89d5e"/>
+                <rect class="belt" x="73" y="52" width="54" height="8" rx="4"/>
+                <path d="M78 58q22 14 44 0q-4 8-22 8t-22-8z" class="dark"/>
+                <circle cx="100" cy="43" r="6" fill="#f2c230"/><path d="M100 39l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#b8860b"/>
+                <g class="fx fx-amber"><path class="sweat" d="M128 52q-5 8 0 12q5-4 0-12z" fill="#7ec8ec"/></g>
+                <g class="fx fx-red"><path class="tear" d="M90 70q-3 6 0 9q3-3 0-9z" fill="#7ec8ec"/><path class="tear" d="M110 70q-3 6 0 9q3-3 0-9z" fill="#7ec8ec"/></g>
+              </g>
+            </g>
+          </svg>
+        </div>
       </div>
     </aside>
   </div>
@@ -235,10 +350,16 @@ function textNode(tag, text, cls) {
 function showBox(cls, nodes) {
   const box = $("result");
   box.className = cls;
+  setBubble();
   $("verdict").replaceChildren(...nodes);
   if (window.matchMedia("(max-width: 879px)").matches) {
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+}
+
+function setBubble() {
+  const c = $("result").className;
+  $("bubble").textContent = T().cop[c || "idle"];
 }
 
 function idle() {
@@ -257,6 +378,7 @@ const TEXT = {
     amber: (m) => "Only " + m + " min of slack. Move fast and be ready for Plan B.",
     red: (m) => "About " + m + " min short, even if you hurry.",
     plan: (b) => "Plan B: " + b.name + " (" + b.number + ") at " + b.dep + ", " + b.confidence + "% safe.",
+    cop: { idle: "Pick your trains!", green: "Go, go, go!", amber: "Hurry up!", red: "Oh no..." },
   },
   hi: {
     headline: { green: "Chill, pakad loge!", amber: "Tight hai, thoda bhaago", red: "Miss ho sakti hai" },
@@ -265,6 +387,7 @@ const TEXT = {
     amber: (m) => "Sirf " + m + " min ka gap hai. Jaldi chalo aur Plan B ready rakho.",
     red: (m) => "Bhaagne par bhi lagbhag " + m + " min kam pad rahe hain.",
     plan: (b) => "Plan B: " + b.name + " (" + b.number + "), " + b.dep + " par. " + b.confidence + "% safe.",
+    cop: { idle: "Trains chuno!", green: "Chalo chalo!", amber: "Bhaago bhaago!", red: "Arre yaar..." },
   },
 };
 const T = () => TEXT[$("lang").value] || TEXT.en;
@@ -443,7 +566,7 @@ $("extra").addEventListener("change", async () => {
   if ($("options").querySelector(".opt")) await findTrains();
   if (lastTrip) check();
 });
-$("lang").addEventListener("change", () => { try { localStorage.setItem("lang", $("lang").value); } catch (e) {} renderTrip(); });
+$("lang").addEventListener("change", () => { try { localStorage.setItem("lang", $("lang").value); } catch (e) {} renderTrip(); setBubble(); });
 $("dep").addEventListener("input", () => { pickedB = null; });
 try { $("lang").value = localStorage.getItem("lang") || "en"; } catch (e) {}
 syncBadge();
