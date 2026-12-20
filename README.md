@@ -1,5 +1,7 @@
 # Fog Mode
 
+🎥 **Demo video:** https://youtu.be/hqISV1JXMt4
+
 **Will you make your connection?** Fog Mode tells a traveller whether a two-train change is safe, with a confidence score, so they know whether to stay calm or plan a backup.
 
 Built for **Winter Hacks with AWS** (WeMakeDevs x AWS Builder Center).
