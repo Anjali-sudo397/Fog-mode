@@ -99,4 +99,4 @@ env.example.json   shape of env.json (your real key goes in env.json, never comm
 
 ## Built by
 
-Anjali, final-year ECE student, BIT Mesra.
+Anjali and Kanak final-year ECE student, BIT Mesra.
